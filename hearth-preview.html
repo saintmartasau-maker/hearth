@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hearth — preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream-50: #fdf9f2;
+        --cream-100: #faf3e7;
+        --cream-200: #f4e8d1;
+        --terracotta-50: #fbefe8;
+        --terracotta-100: #f4d7c7;
+        --terracotta-300: #e2a685;
+        --terracotta-500: #c97a4f;
+        --terracotta-700: #8f4828;
+        --terracotta-900: #5c2d18;
+        --sage-100: #e5ebe0;
+        --sage-300: #b5c2a8;
+        --sage-500: #7a8a6b;
+        --sage-700: #566249;
+        --ink-900: #2a1f18;
+        --ink-700: #4a3a2e;
+        --ink-500: #7a6a5c;
+        --butter: #f5c97b;
+        --rose: #d88b8b;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        background: var(--cream-50);
+        color: var(--ink-900);
+        font-family: "DM Sans", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      body {
+        background-image:
+          radial-gradient(ellipse 80% 50% at 50% -10%, rgba(245, 201, 123, 0.18), transparent 60%),
+          radial-gradient(ellipse 60% 40% at 100% 0%, rgba(226, 166, 133, 0.14), transparent 55%);
+        background-attachment: fixed;
+        min-height: 100vh;
+        position: relative;
+      }
+      body::before {
+        content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.035;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      .display { font-family: "Fraunces", Georgia, serif; font-feature-settings: "ss01", "ss02"; }
+      .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+      .tabular { font-variant-numeric: tabular-nums; }
+
+      .app { display: flex; min-height: 100vh; position: relative; z-index: 2; }
+      .sidebar {
+        width: 240px; padding: 28px 20px; display: flex; flex-direction: column; gap: 32px; flex-shrink: 0;
+      }
+      .logo { display: flex; align-items: center; gap: 10px; }
+      .logo-mark {
+        width: 36px; height: 36px; border-radius: 12px; background: var(--terracotta-500);
+        display: grid; place-items: center; color: var(--cream-50);
+        box-shadow: 0 1px 2px rgba(92,45,24,.04), 0 4px 16px rgba(92,45,24,.06);
+        font-size: 18px;
+      }
+      .logo-name { font-family: "Fraunces", serif; font-size: 22px; line-height: 1; color: var(--ink-900); }
+      .logo-sub { font-size: 11px; color: var(--ink-500); margin-top: 2px; letter-spacing: .04em; text-transform: uppercase; }
+
+      .nav { display: flex; flex-direction: column; gap: 4px; }
+      .nav-item {
+        display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px;
+        font-size: 14px; font-weight: 500; color: var(--ink-700); cursor: pointer;
+        transition: background .2s; text-decoration: none;
+      }
+      .nav-item.active { background: var(--terracotta-50); color: var(--terracotta-700); }
+      .nav-item:not(.active):hover { background: var(--cream-100); }
+
+      .tip-card {
+        margin-top: auto; background: #fffdf8; border: 1px solid rgba(92,45,24,.08); border-radius: 14px;
+        padding: 14px; font-size: 12px; line-height: 1.6; color: var(--ink-700);
+      }
+      .tip-card-title { font-family: "Fraunces", serif; font-size: 15px; color: var(--ink-900); margin-bottom: 4px; }
+
+      .main { flex: 1; padding: 28px 40px; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+      .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px;}
+      .greet-sub { font-size: 14px; color: var(--ink-500); }
+      .greet-sub strong { color: var(--ink-900); font-weight: 500; }
+      .h1 { font-family: "Fraunces", serif; font-size: 36px; color: var(--ink-900); margin-top: 4px; letter-spacing: -0.02em; }
+      .wavy {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cpath d='M0,4 Q12.5,0 25,4 T50,4 T75,4 T100,4' stroke='%23C97A4F' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+        background-repeat: repeat-x; background-position: 0 100%; background-size: 80px 6px; padding-bottom: 8px;
+      }
+      .topright { display: flex; align-items: center; gap: 12px; }
+      .search {
+        display: flex; align-items: center; gap: 8px; background: #fffdf8; border: 1px solid rgba(92,45,24,.08);
+        padding: 8px 14px; border-radius: 14px; font-size: 14px; color: var(--ink-500);
+      }
+      .kbd { background: var(--cream-200); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-family: monospace; color: var(--ink-700); }
+      .icon-btn {
+        width: 40px; height: 40px; border-radius: 50%; background: var(--cream-100); border: none; cursor: pointer;
+        display: grid; place-items: center; position: relative;
+      }
+      .icon-btn::after {
+        content: ""; position: absolute; top: 9px; right: 11px; width: 8px; height: 8px;
+        border-radius: 50%; background: var(--terracotta-500);
+      }
+      .avatar {
+        width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+        color: var(--cream-50); font-family: "Fraunces", serif; font-weight: 600;
+        background: linear-gradient(135deg, var(--terracotta-300), var(--terracotta-500));
+        box-shadow: 0 1px 2px rgba(92,45,24,.04), 0 4px 16px rgba(92,45,24,.06);
+      }
+
+      .card {
+        background: #fffdf8; border: 1px solid rgba(92,45,24,.08); border-radius: 22px;
+        box-shadow: 0 1px 2px rgba(92,45,24,.04), 0 4px 16px rgba(92,45,24,.06);
+        padding: 28px;
+      }
+      .card-tight { background: #fffdf8; border: 1px solid rgba(92,45,24,.08); border-radius: 14px; padding: 16px; }
+
+      .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px; }
+      @media (max-width: 1024px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } .sidebar { display: none; } }
+
+      .label-tiny { font-size: 11px; color: var(--ink-500); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+      .h3 { font-family: "Fraunces", serif; font-size: 22px; color: var(--ink-900); }
+
+      /* Summary card */
+      .summary-headline { font-family: "Fraunces", serif; font-size: 24px; color: var(--ink-900); }
+      .summary-headline .accent { color: var(--terracotta-700); }
+      .summary-sub { font-size: 14px; color: var(--ink-500); margin-top: 4px; }
+      .summary-sub strong { color: var(--ink-900); font-weight: 500; }
+      .stats { display: flex; gap: 32px; flex-wrap: wrap; margin: 28px 0 24px; }
+      .stat { flex: 1; min-width: 0; }
+      .stat-val { font-family: "Fraunces", serif; font-size: 32px; color: var(--ink-900); line-height: 1; font-variant-numeric: tabular-nums; }
+      .stat-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; margin-top: 8px; }
+      .delta-up { color: var(--sage-700); }
+      .delta-down { color: var(--terracotta-700); }
+
+      .chart { height: 180px; margin: 0 -8px; }
+
+      /* Action list */
+      .action-row {
+        display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 14px;
+        margin: 0 -8px; cursor: pointer; transition: background .2s;
+      }
+      .action-row:hover { background: var(--cream-100); }
+      .action-icon {
+        width: 36px; height: 36px; border-radius: 14px; background: var(--cream-100);
+        display: grid; place-items: center; color: var(--terracotta-700); flex-shrink: 0; font-size: 16px;
+      }
+      .pill {
+        display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+        font-size: 11px; font-weight: 500; letter-spacing: .01em;
+      }
+      .pill-now { background: var(--terracotta-50); color: var(--terracotta-700); }
+      .pill-soon { background: var(--cream-200); color: var(--ink-700); }
+      .pill-fyi { background: var(--sage-100); color: var(--sage-700); }
+      .action-title { font-size: 14px; font-weight: 500; color: var(--ink-900); margin-top: 4px; }
+      .action-detail { font-size: 12px; color: var(--ink-500); margin-top: 2px; line-height: 1.55; }
+
+      /* Orders */
+      .filters { display: flex; gap: 4px; padding: 4px; background: var(--cream-100); border-radius: 999px; font-size: 12px; font-weight: 500; }
+      .filter { padding: 6px 14px; border-radius: 999px; cursor: pointer; color: var(--ink-500); border: none; background: transparent; font-weight: inherit; font-size: inherit; transition: all .2s; }
+      .filter.active { background: var(--cream-50); color: var(--ink-900); box-shadow: 0 1px 2px rgba(92,45,24,.04), 0 4px 16px rgba(92,45,24,.06); }
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th { text-align: left; font-size: 11px; color: var(--ink-500); text-transform: uppercase; letter-spacing: .08em; font-weight: 500; padding: 8px; }
+      td { padding: 14px 8px; border-top: 1px solid var(--cream-200); }
+      .channel-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 500; border: 1px solid; }
+      .channel-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+      .ch-etsy { background: var(--terracotta-50); color: var(--terracotta-700); border-color: var(--terracotta-100); }
+      .ch-shopify { background: var(--sage-100); color: var(--sage-700); border-color: rgba(181,194,168,0.4); }
+      .order-num { font-size: 11px; color: var(--ink-500); font-family: monospace; }
+      .status-pill { display: inline-flex; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; text-transform: capitalize; }
+      .st-paid { background: rgba(245,201,123,.3); color: var(--ink-900); }
+      .st-shipped { background: var(--sage-100); color: var(--sage-700); }
+      .st-delivered { background: rgba(181,194,168,.4); color: var(--sage-700); }
+      .st-refunded { background: rgba(216,139,139,.2); color: var(--terracotta-700); }
+      .profit-bar-wrap { display: flex; align-items: center; gap: 8px; min-width: 180px; }
+      .profit-amt { font-size: 13px; font-weight: 500; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+      .profit-pct { font-size: 11px; color: var(--ink-500); font-variant-numeric: tabular-nums; }
+      .profit-track { flex: 1; height: 6px; background: var(--cream-200); border-radius: 999px; overflow: hidden; min-width: 40px; }
+      .profit-fill { height: 100%; background: var(--sage-500); border-radius: 999px; }
+      .profit-fill.low { background: var(--terracotta-500); }
+
+      /* Social */
+      .social-row { background: #fffdf8; border: 1px solid rgba(92,45,24,.08); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+      .social-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+      .social-avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--cream-50); font-family: "Fraunces", serif; font-weight: 600; flex-shrink: 0; }
+      .av-ig { background: linear-gradient(135deg, var(--rose), var(--terracotta-500)); }
+      .av-tt { background: linear-gradient(135deg, var(--ink-900), var(--ink-700)); }
+      .av-pin { background: linear-gradient(135deg, var(--terracotta-700), var(--terracotta-500)); }
+      .social-meta { font-size: 12px; color: var(--ink-500); }
+      .social-meta strong { color: var(--ink-900); font-weight: 500; }
+      .top-post { padding-left: 16px; border-left: 2px solid var(--terracotta-100); margin-left: 48px; margin-top: 12px; }
+      .top-post-cap { font-family: "Fraunces", serif; font-style: italic; color: var(--ink-900); font-size: 14px; margin-bottom: 8px; }
+      .top-post-stats { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11px; color: var(--ink-500); align-items: center; }
+
+      /* Subs */
+      .sub-row { display: flex; align-items: center; gap: 12px; padding: 10px; margin: 0 -8px; border-radius: 14px; transition: background .2s; }
+      .sub-row:hover { background: var(--cream-100); }
+      .sub-icon { width: 36px; height: 36px; border-radius: 14px; background: var(--cream-100); display: grid; place-items: center; flex-shrink: 0; font-size: 16px; }
+      .sub-name { font-size: 14px; font-weight: 500; color: var(--ink-900); }
+      .sub-cat { display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 500; margin-left: 6px; }
+      .cat-tools { background: var(--cream-200); color: var(--ink-700); }
+      .cat-platform { background: var(--terracotta-50); color: var(--terracotta-700); }
+      .cat-marketing { background: rgba(216,139,139,.2); color: var(--terracotta-700); }
+      .cat-shipping { background: var(--sage-100); color: var(--sage-700); }
+      .cat-other { background: var(--cream-100); color: var(--ink-500); }
+      .sub-due { font-size: 11px; color: var(--ink-500); margin-top: 2px; }
+      .sub-due.soon { color: var(--terracotta-700); font-weight: 500; }
+      .sub-amt { text-align: right; flex-shrink: 0; }
+      .sub-amt-val { font-size: 14px; font-weight: 500; color: var(--ink-900); font-variant-numeric: tabular-nums; }
+      .sub-amt-cad { font-size: 10px; color: var(--ink-500); text-transform: uppercase; letter-spacing: .08em; }
+
+      .footer { text-align: center; font-size: 11px; color: var(--ink-500); padding: 24px 0; border-top: 1px solid var(--cream-200); margin-top: 24px; }
+
+      /* Chart SVG styles */
+      .chart-bg { fill: transparent; }
+      .chart-grid { stroke: rgba(92,45,24,0.06); stroke-width: 1; }
+      .chart-axis-label { font-size: 10px; fill: var(--ink-500); font-family: "DM Sans", sans-serif; }
+      .area-rev { fill: url(#gRev); }
+      .line-rev { fill: none; stroke: var(--terracotta-500); stroke-width: 2; }
+      .area-profit { fill: url(#gProfit); }
+      .line-profit { fill: none; stroke: var(--sage-500); stroke-width: 2; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="logo">
+          <div class="logo-mark">🔥</div>
+          <div>
+            <div class="logo-name">Hearth</div>
+            <div class="logo-sub">for clay & kin</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <a class="nav-item active">🏠 Today</a>
+          <a class="nav-item">📦 Orders</a>
+          <a class="nav-item">📈 Profit</a>
+          <a class="nav-item">✨ Social</a>
+          <a class="nav-item">🧾 Bills</a>
+        </nav>
+        <div class="tip-card">
+          <div class="tip-card-title">Tip of the day</div>
+          Your TikTok posts on Wednesdays drive 2× more saves. Worth a repeat?
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- Top bar -->
+        <header class="topbar">
+          <div>
+            <div class="greet-sub">Good afternoon, <strong>Mira</strong></div>
+            <h1 class="h1">Today at <span class="wavy">the hearth</span></h1>
+          </div>
+          <div class="topright">
+            <div class="search">🔍 Search orders, products… <span class="kbd">⌘K</span></div>
+            <button class="icon-btn">🔔</button>
+            <div class="avatar">M</div>
+          </div>
+        </header>
+
+        <!-- Hero row -->
+        <div class="grid-3">
+          <!-- Summary -->
+          <div class="card">
+            <div class="label-tiny">📈 Last 7 days</div>
+            <div class="summary-headline">
+              You kept <span class="accent">$1,422</span> of <span class="tabular">$3,894</span> this week
+            </div>
+            <div class="summary-sub">That's a <strong>36.5%</strong> margin across 75 orders</div>
+
+            <div class="stats">
+              <div class="stat">
+                <div class="label-tiny">Revenue</div>
+                <div class="stat-val">$3,894</div>
+                <div class="stat-delta delta-up">↗ 32.1% vs last week</div>
+              </div>
+              <div class="stat">
+                <div class="label-tiny">Profit</div>
+                <div class="stat-val">$1,422</div>
+                <div class="stat-delta delta-up">↗ 38.0% vs last week</div>
+              </div>
+              <div class="stat">
+                <div class="label-tiny">Orders</div>
+                <div class="stat-val">75</div>
+                <div class="stat-delta delta-up">↗ 28.8% vs last week</div>
+              </div>
+            </div>
+
+            <!-- Inline SVG chart -->
+            <svg class="chart" viewBox="0 0 700 180" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gRev" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#C97A4F" stop-opacity="0.35" />
+                  <stop offset="100%" stop-color="#C97A4F" stop-opacity="0" />
+                </linearGradient>
+                <linearGradient id="gProfit" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#7A8A6B" stop-opacity="0.5" />
+                  <stop offset="100%" stop-color="#7A8A6B" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <!-- 14 data points across 700px width, normalized -->
+              <!-- Revenue path -->
+              <path class="area-rev" d="M 25 119 L 75 128 L 125 90 L 175 105 L 225 71 L 275 60 L 325 109 L 375 39 L 425 53 L 475 14 L 525 81 L 575 56 L 625 41 L 675 96 L 675 160 L 25 160 Z" />
+              <path class="line-rev" d="M 25 119 L 75 128 L 125 90 L 175 105 L 225 71 L 275 60 L 325 109 L 375 39 L 425 53 L 475 14 L 525 81 L 575 56 L 625 41 L 675 96" />
+              <!-- Profit path (lower values, scaled) -->
+              <path class="area-profit" d="M 25 145 L 75 148 L 125 134 L 175 140 L 225 128 L 275 122 L 325 142 L 375 113 L 425 121 L 475 105 L 525 132 L 575 119 L 625 110 L 675 130 L 675 160 L 25 160 Z" />
+              <path class="line-profit" d="M 25 145 L 75 148 L 125 134 L 175 140 L 225 128 L 275 122 L 325 142 L 375 113 L 425 121 L 475 105 L 525 132 L 575 119 L 625 110 L 675 130" />
+              <!-- X axis labels -->
+              <text x="25" y="175" class="chart-axis-label">Apr 22</text>
+              <text x="225" y="175" class="chart-axis-label">Apr 26</text>
+              <text x="425" y="175" class="chart-axis-label">Apr 30</text>
+              <text x="625" y="175" class="chart-axis-label">May 4</text>
+            </svg>
+            <div style="display:flex; gap:16px; margin-top:8px; font-size:11px; color: var(--ink-500);">
+              <span>● <span style="color:var(--terracotta-500); font-weight:500;">Revenue</span></span>
+              <span>● <span style="color:var(--sage-500); font-weight:500;">Profit</span></span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="card">
+            <div class="label-tiny">What needs you</div>
+            <div class="h3" style="margin-bottom: 20px;">4 things today</div>
+
+            <div class="action-row">
+              <div class="action-icon">📦</div>
+              <div style="flex:1; min-width:0;">
+                <span class="pill pill-now">Now</span>
+                <div class="action-title">3 orders need shipping labels</div>
+                <div class="action-detail">Etsy #3422, Shopify #1188, Etsy #3420 — cutoff 5pm AEST</div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <div class="action-icon">✨</div>
+              <div style="flex:1; min-width:0;">
+                <span class="pill pill-soon">Soon</span>
+                <div class="action-title">TikTok post is outperforming average</div>
+                <div class="action-detail">'Wheel-throwing 12 mugs' at 84k views — 3.2× your usual reach</div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <div class="action-icon">🧾</div>
+              <div style="flex:1; min-width:0;">
+                <span class="pill pill-fyi">FYI</span>
+                <div class="action-title">Canva Pro renews in 3 days</div>
+                <div class="action-detail">$12.99 — your usage was 4 designs last month</div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <div class="action-icon">💡</div>
+              <div style="flex:1; min-width:0;">
+                <span class="pill pill-soon">Soon</span>
+                <div class="action-title">Linen apron margin dropped 8%</div>
+                <div class="action-detail">Higher ad spend on Shopify is eating profit per unit</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Orders -->
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div class="label-tiny">Recent orders</div>
+              <div class="h3">Across all your shops</div>
+            </div>
+            <div class="filters">
+              <button class="filter active">All</button>
+              <button class="filter">Etsy</button>
+              <button class="filter">Shopify</button>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th><th>Product</th><th>Buyer</th>
+                <th style="text-align:right;">Revenue</th><th>Profit</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex; flex-direction:column; gap:4px;"><span class="channel-pill ch-etsy"><span class="dot"></span>Etsy</span><span class="order-num">#3422</span></div></td>
+                <td>Hand-thrown speckled mug <span style="color:var(--ink-500); font-size:12px;">×2</span></td>
+                <td style="color:var(--ink-700);">Maya R.</td>
+                <td style="text-align:right; font-weight:500;" class="tabular">$78.00</td>
+                <td><div class="profit-bar-wrap"><span class="profit-amt">$40.06</span><span class="profit-pct">51%</span><div class="profit-track"><div class="profit-fill" style="width:51%;"></div></div></div></td>
+                <td><span class="status-pill st-shipped">shipped</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex; flex-direction:column; gap:4px;"><span class="channel-pill ch-shopify"><span class="dot"></span>Shopify</span><span class="order-num">#1188</span></div></td>
+                <td>Linen apron — sage</td>
+                <td style="color:var(--ink-700);">Tomás L.</td>
+                <td style="text-align:right; font-weight:500;" class="tabular">$64.00</td>
+                <td><div class="profit-bar-wrap"><span class="profit-amt">$19.70</span><span class="profit-pct">31%</span><div class="profit-track"><div class="profit-fill" style="width:31%;"></div></div></div></td>
+                <td><span class="status-pill st-paid">paid</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex; flex-direction:column; gap:4px;"><span class="channel-pill ch-etsy"><span class="dot"></span>Etsy</span><span class="order-num">#3421</span></div></td>
+                <td>Custom name necklace</td>
+                <td style="color:var(--ink-700);">Priya S.</td>
+                <td style="text-align:right; font-weight:500;" class="tabular">$52.00</td>
+                <td><div class="profit-bar-wrap"><span class="profit-amt">$27.34</span><span class="profit-pct">53%</span><div class="profit-track"><div class="profit-fill" style="width:53%;"></div></div></div></td>
+                <td><span class="status-pill st-delivered">delivered</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex; flex-direction:column; gap:4px;"><span class="channel-pill ch-shopify"><span class="dot"></span>Shopify</span><span class="order-num">#1187</span></div></td>
+                <td>Beeswax candle set <span style="color:var(--ink-500); font-size:12px;">×3</span></td>
+                <td style="color:var(--ink-700);">Jenna K.</td>
+                <td style="text-align:right; font-weight:500;" class="tabular">$96.00</td>
+                <td><div class="profit-bar-wrap"><span class="profit-amt">$34.40</span><span class="profit-pct">36%</span><div class="profit-track"><div class="profit-fill" style="width:36%;"></div></div></div></td>
+                <td><span class="status-pill st-shipped">shipped</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex; flex-direction:column; gap:4px;"><span class="channel-pill ch-etsy"><span class="dot"></span>Etsy</span><span class="order-num">#3420</span></div></td>
+                <td>Personalized leather journal</td>
+                <td style="color:var(--ink-700);">Aiden W.</td>
+                <td style="text-align:right; font-weight:500;" class="tabular">$88.00</td>
+                <td><div class="profit-bar-wrap"><span class="profit-amt">$44.96</span><span class="profit-pct">51%</span><div class="profit-track"><div class="profit-fill" style="width:51%;"></div></div></div></td>
+                <td><span class="status-pill st-paid">paid</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex; flex-direction:column; gap:4px;"><span class="channel-pill ch-shopify"><span class="dot"></span>Shopify</span><span class="order-num">#1186</span></div></td>
+                <td>Linen apron — terracotta <span style="color:var(--ink-500); font-size:12px;">×2</span></td>
+                <td style="color:var(--ink-700);">Lucia M.</td>
+                <td style="text-align:right; font-weight:500;" class="tabular">$128.00</td>
+                <td><div class="profit-bar-wrap"><span class="profit-amt">$49.40</span><span class="profit-pct">39%</span><div class="profit-track"><div class="profit-fill" style="width:39%;"></div></div></div></td>
+                <td><span class="status-pill st-paid">paid</span></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex; flex-direction:column; gap:4px;"><span class="channel-pill ch-shopify"><span class="dot"></span>Shopify</span><span class="order-num">#1185</span></div></td>
+                <td>Beeswax candle set</td>
+                <td style="color:var(--ink-700);">Marcus B.</td>
+                <td style="text-align:right; font-weight:500;" class="tabular">$32.00</td>
+                <td><div class="profit-bar-wrap"><span class="profit-amt">$3.60</span><span class="profit-pct">11%</span><div class="profit-track"><div class="profit-fill low" style="width:11%;"></div></div></div></td>
+                <td><span class="status-pill st-refunded">refunded</span></td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+
+        <!-- Social + Subs -->
+        <div class="grid-2">
+          <!-- Social -->
+          <div class="card">
+            <div class="label-tiny">Social pulse</div>
+            <div class="h3" style="margin-bottom:20px;">What's reaching people</div>
+
+            <div class="social-row">
+              <div class="social-head">
+                <div class="social-avatar av-ig">I</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <div style="font-size:14px; font-weight:500;">Instagram</div>
+                    <div style="display:flex; gap:12px; font-size:12px; align-items:center;">
+                      <span class="social-meta"><strong>12.5k</strong> followers</span>
+                      <span class="delta-up" style="font-weight:500;">↗ +184</span>
+                    </div>
+                  </div>
+                  <div class="social-meta" style="margin-top:2px;">@clayandkin</div>
+                </div>
+              </div>
+              <div style="padding-left:48px; font-size:12px;">
+                <span class="social-meta">Engagement</span>
+                <strong style="font-variant-numeric:tabular-nums; color:var(--ink-900);">4.2%</strong>
+                <span class="delta-up">(+0.6pp)</span>
+              </div>
+              <div class="top-post">
+                <div class="label-tiny">Top post</div>
+                <div class="top-post-cap">"New speckled mug drop — limited run of 24"</div>
+                <div class="top-post-stats">
+                  <span>👁 18.4k</span>
+                  <span>♡ 1,247</span>
+                  <span>🔖 312</span>
+                  <span class="pill pill-fyi">~11 likely sales</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="social-row">
+              <div class="social-head">
+                <div class="social-avatar av-tt">T</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <div style="font-size:14px; font-weight:500;">TikTok</div>
+                    <div style="display:flex; gap:12px; font-size:12px; align-items:center;">
+                      <span class="social-meta"><strong>8.2k</strong> followers</span>
+                      <span class="delta-up" style="font-weight:500;">↗ +422</span>
+                    </div>
+                  </div>
+                  <div class="social-meta" style="margin-top:2px;">@clayandkin</div>
+                </div>
+              </div>
+              <div style="padding-left:48px; font-size:12px;">
+                <span class="social-meta">Engagement</span>
+                <strong style="font-variant-numeric:tabular-nums; color:var(--ink-900);">7.8%</strong>
+                <span class="delta-up">(+1.2pp)</span>
+              </div>
+              <div class="top-post">
+                <div class="label-tiny">Top post</div>
+                <div class="top-post-cap">"Wheel-throwing 12 mugs in 4 minutes"</div>
+                <div class="top-post-stats">
+                  <span>👁 84.2k</span>
+                  <span>♡ 9.1k</span>
+                  <span>🔖 1.8k</span>
+                  <span class="pill pill-fyi">~18 likely sales</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="social-row" style="margin-bottom:0;">
+              <div class="social-head">
+                <div class="social-avatar av-pin">P</div>
+                <div style="flex:1; min-width:0;">
+                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                    <div style="font-size:14px; font-weight:500;">Pinterest</div>
+                    <div style="display:flex; gap:12px; font-size:12px; align-items:center;">
+                      <span class="social-meta"><strong>3.2k</strong> followers</span>
+                      <span class="delta-up" style="font-weight:500;">↗ +24</span>
+                    </div>
+                  </div>
+                  <div class="social-meta" style="margin-top:2px;">Clay & Kin</div>
+                </div>
+              </div>
+              <div style="padding-left:48px; font-size:12px;">
+                <span class="social-meta">Engagement</span>
+                <strong style="font-variant-numeric:tabular-nums; color:var(--ink-900);">1.4%</strong>
+                <span class="delta-down">(-0.2pp)</span>
+              </div>
+              <div class="top-post">
+                <div class="label-tiny">Top post</div>
+                <div class="top-post-cap">"Earthy tablescape — sage and terracotta"</div>
+                <div class="top-post-stats">
+                  <span>👁 6.2k</span>
+                  <span>♡ 142</span>
+                  <span>🔖 318</span>
+                  <span class="pill pill-fyi">~4 likely sales</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subs -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; gap:12px; margin-bottom:20px;">
+              <div>
+                <div class="label-tiny">Bills & subscriptions</div>
+                <div class="h3"><span class="tabular">$165</span> / month in tools</div>
+              </div>
+              <div style="text-align:right; font-size:11px; color:var(--ink-500);">
+                7 active<br>
+                <span style="color:var(--terracotta-700); font-weight:500;">27% of monthly profit</span>
+              </div>
+            </div>
+
+            <div class="sub-row">
+              <div class="sub-icon">🎨</div>
+              <div style="flex:1;">
+                <div><span class="sub-name">Canva Pro</span><span class="sub-cat cat-tools">tools</span></div>
+                <div class="sub-due soon">📅 in 3 days</div>
+              </div>
+              <div class="sub-amt"><div class="sub-amt-val">$12.99</div><div class="sub-amt-cad">/mo</div></div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-icon">🧵</div>
+              <div style="flex:1;">
+                <div><span class="sub-name">Etsy Plus</span><span class="sub-cat cat-platform">platform</span></div>
+                <div class="sub-due">📅 in 10 days</div>
+              </div>
+              <div class="sub-amt"><div class="sub-amt-val">$10.00</div><div class="sub-amt-cad">/mo</div></div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-icon">✉️</div>
+              <div style="flex:1;">
+                <div><span class="sub-name">Klaviyo</span><span class="sub-cat cat-marketing">marketing</span></div>
+                <div class="sub-due">📅 in 7 days</div>
+              </div>
+              <div class="sub-amt"><div class="sub-amt-val">$45.00</div><div class="sub-amt-cad">/mo</div></div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-icon">📦</div>
+              <div style="flex:1;">
+                <div><span class="sub-name">Printful Plus</span><span class="sub-cat cat-shipping">shipping</span></div>
+                <div class="sub-due">📅 in 14 days</div>
+              </div>
+              <div class="sub-amt"><div class="sub-amt-val">$24.99</div><div class="sub-amt-cad">/mo</div></div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-icon">🛍</div>
+              <div style="flex:1;">
+                <div><span class="sub-name">Shopify Basic</span><span class="sub-cat cat-platform">platform</span></div>
+                <div class="sub-due">📅 in 17 days</div>
+              </div>
+              <div class="sub-amt"><div class="sub-amt-val">$39.00</div><div class="sub-amt-cad">/mo</div></div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-icon">📅</div>
+              <div style="flex:1;">
+                <div><span class="sub-name">Loomly</span><span class="sub-cat cat-tools">tools</span></div>
+                <div class="sub-due">📅 in 21 days</div>
+              </div>
+              <div class="sub-amt"><div class="sub-amt-val">$32.00</div><div class="sub-amt-cad">/mo</div></div>
+            </div>
+            <div class="sub-row">
+              <div class="sub-icon">🌐</div>
+              <div style="flex:1;">
+                <div><span class="sub-name">Domain (yearly)</span><span class="sub-cat cat-other">other</span></div>
+                <div class="sub-due">📅 in 132 days</div>
+              </div>
+              <div class="sub-amt"><div class="sub-amt-val">$1.50</div><div class="sub-amt-cad">/yr</div></div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="footer">Hearth · v0.1 prototype · all data is mock data</footer>
+      </main>
+    </div>
+  </body>
+</html>
